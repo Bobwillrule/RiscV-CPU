@@ -127,13 +127,36 @@ module DE10_LITE_Golden_Top(
 //  REG/WIRE declarations
 //=======================================================
 
-
-
+wire [31:0] hex3hex0;
+wire [15:0] hex5hex4;
+reg cpu_clk = 1'b0;
 
 //=======================================================
 //  Structural coding
 //=======================================================
 
+// Keep the 25 MHz clock running while KEY[0] resets the CPU.
+always @(posedge MAX10_CLK1_50)
+	cpu_clk <= ~cpu_clk;
 
+top cpu_system (
+	.clk(cpu_clk),
+	.KEY(KEY),
+	.SW(SW),
+	.LEDR(LEDR),
+	.HEX3HEX0(hex3hex0),
+	.HEX5HEX4(hex5hex4),
+	.WriteData(),
+	.DataAdr(),
+	.MemWrite()
+);
+
+// A set bit in the display register lights an active-low segment.
+assign HEX0 = ~hex3hex0[7:0];
+assign HEX1 = ~hex3hex0[15:8];
+assign HEX2 = ~hex3hex0[23:16];
+assign HEX3 = ~hex3hex0[31:24];
+assign HEX4 = ~hex5hex4[7:0];
+assign HEX5 = ~hex5hex4[15:8];
 
 endmodule

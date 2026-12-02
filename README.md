@@ -4,7 +4,7 @@ A 32-bit single-cycle RISC-V CPU written in SystemVerilog for UBC's CPEN 211 Dig
 
 ## CPU design
 
-Each instruction runs in one clock cycle. The controller decodes the instruction, and the datapath handles register reads, immediate generation, ALU operations, memory access, register writeback, and the next program counter. Instruction and data memory each hold 64 words of 32 bits.
+Each instruction runs in one clock cycle. On the DE10-Lite, the board wrapper divides the 50 MHz oscillator clock by two to run the CPU at 25 MHz. The controller decodes the instruction, and the datapath handles register reads, immediate generation, ALU operations, memory access, register writeback, and the next program counter. Instruction and data memory each hold 64 words of 32 bits.
 
 | Instruction group | Supported instructions |
 | --- | --- |
@@ -30,17 +30,16 @@ Each instruction runs in one clock cycle. The controller decodes the instruction
 | File | Purpose |
 | --- | --- |
 | `top.sv` | CPU, controller, datapath, memories, and memory-mapped I/O |
-| `DE10_LITE_Golden_Top.v` | Terasic board wrapper with DE10-Lite port declarations |
-| `top.qpf`, `top.qsf` | Quartus project, source assignments, and FPGA pin assignments |
+| `DE10_LITE_Golden_Top.v` | Board wrapper connecting the CPU to the DE10-Lite clock, buttons, switches, LEDs, and displays |
+| `top.qpf`, `top.qsf`, `top.sdc` | Quartus project, FPGA pin assignments, and clock timing constraints |
 | `imem.txt`, `dmem.txt` | Hexadecimal initialization images for instruction and data memory |
 
 ## Open in Quartus
 
 1. Open `top.qpf` in Quartus Prime Lite 24.1 with MAX 10 device support installed.
 2. Keep `imem.txt` and `dmem.txt` next to `top.qpf` so Quartus can load the demo program and its initial data. If you cloned a revision that omits the images, copy them from your local project before building.
-3. Before building for the board, instantiate the `top` module inside `DE10_LITE_Golden_Top.v`. Connect `MAX10_CLK1_50`, `KEY`, `SW`, and `LEDR`, and wire the two display registers to the active-low seven-segment outputs `HEX0` through `HEX5`. The current Quartus project selects the Terasic wrapper as its top-level entity, and the wrapper currently contains only the board port declarations.
-4. Once the wrapper is wired, run **Processing → Start Compilation**. With the DE10-Lite connected via USB, open **Tools → Programmer**, select the USB-Blaster, load `output_files/top.sof`, check **Program/Configure**, and click **Start**.
-5. Press and release `KEY[0]`, then toggle the slide switches. For the switch-mirror demo, each red LED should follow its corresponding switch.
+3. Run **Processing → Start Compilation**. With the DE10-Lite connected via USB, open **Tools → Programmer**, select the USB-Blaster, load `output_files/top.sof`, check **Program/Configure**, and click **Start**.
+4. Press and release `KEY[0]`, then toggle the slide switches. Each red LED should follow its corresponding switch. The display registers treat switch values as raw segment masks, with a set bit lighting its corresponding segment.
 
 ## Simulate the CPU
 
