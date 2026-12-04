@@ -1,13 +1,25 @@
 module top (
-    input  logic        clk,
+    input logic MAX10_CLK1_50,
     input  logic [1:0]  KEY,
     input  logic [9:0]  SW,
     output logic [9:0]  LEDR,
-    output logic [31:0] HEX3HEX0,
-    output logic [15:0] HEX5HEX4,
+	 output logic [7:0] HEX0, HEX1, HEX2, HEX3, HEX4, HEX5,
     output logic [31:0] WriteData, DataAdr,
     output logic        MemWrite
 );
+	 logic clk;
+	 assign clk = MAX10_CLK1_50;
+	 
+	 logic [31:0] HEX3HEX0;
+logic [15:0] HEX5HEX4;
+
+assign {HEX3, HEX2, HEX1, HEX0} = ~HEX3HEX0;
+
+
+
+assign {HEX5, HEX4}             = ~HEX5HEX4;
+
+
     logic reset, ram_selected;
     logic [31:0] PC, Instr, ReadData, RamReadData;
 
@@ -20,20 +32,29 @@ module top (
     dmem data(clk, MemWrite && ram_selected, DataAdr,
               WriteData, RamReadData);
 
-    // A load from the switch address reads SW. Other reads go to RAM.
+
     assign ReadData = (DataAdr == 32'hFF200040)
                     ? {22'b0, SW} : RamReadData;
 
     always_ff @(posedge clk) begin
+	 
+	 
+	 
         if (reset) begin
-            LEDR     <= '0;
+           LEDR     <= '0;
             HEX3HEX0 <= '0;
             HEX5HEX4 <= '0;
         end else if (MemWrite) begin
             case (DataAdr)
                 32'hFF200000: LEDR     <= WriteData[9:0];
+					 
+					 
+					 
+					 
                 32'hFF200020: HEX3HEX0 <= WriteData;
                 32'hFF200030: HEX5HEX4 <= WriteData[15:0];
+					 
+					 
                 default: begin end
             endcase
         end
@@ -291,7 +312,6 @@ module imem (
 
   initial $readmemh("imem.txt", RAM);
 
-    // The CPU uses byte addresses. RAM holds 4-byte words.
     assign rd = RAM[a[31:2]];
 endmodule
 
